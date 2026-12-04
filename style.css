@@ -15,10 +15,20 @@ html {
   background-color: var(--min-background);
 }
 
+/*
+ * Page grid: the ribbon spans the full viewport while prose keeps the centered
+ * measure, and the ribbon labels line up with the prose column.
+ */
 body {
-  max-width: 72ch;
-  margin-inline: auto;
-  padding-inline: 1rem;
+  /* 0.65rem of inset plus the 0.4rem the link box added around the logo. */
+  --ribbon-logo-inset: 1.05rem;
+
+  display: grid;
+  grid-template-columns:
+    [full-start] minmax(4rem, 1fr)
+    [content-start] minmax(0, 72ch) [content-end]
+    minmax(1rem, 1fr) [full-end];
+  margin: 0;
   line-height: 1.6;
 
   font-family: 'Source Sans 3', sans-serif;
@@ -40,44 +50,53 @@ a:active {
   color: var(--min-accent);
 }
 
-.ribbon {
-  --ribbon-link-padding: 0.4rem;
+/*
+ * Ribbon: the stylesheet is the only source for it, so the panel, the logo, and
+ * the navigation labels are generated content on the body. The page markup holds
+ * nothing but the main text.
+ */
+body::before {
+  content: '';
+  grid-column: full-start / full-end;
+  grid-row: 1;
+  /* The bar keeps the box the nav gave it: a link's 2.25rem plus 0.4rem. */
+  box-sizing: content-box;
+  min-height: 2.25rem;
+  padding-block: 0.4rem;
   background-color: var(--min-panel-background);
+  background-image: url('min_logo.png');
+  background-position: var(--ribbon-logo-inset) center;
+  background-repeat: no-repeat;
+  background-size: 2rem 2rem;
   border-bottom: 1px solid var(--min-separator);
 }
 
-.ribbon a {
-  color: inherit;
+body::after {
+  /* The labels keep the run and rhythm the flex row gave them. */
+  content: 'Docs GitHub Contact';
+  grid-column: content-start / content-end;
+  grid-row: 1;
+  /* The labels sit in a box shaped like the links they replaced. */
+  box-sizing: content-box;
+  display: flex;
+  align-items: center;
+  min-height: 2.25rem;
+  /* Centred in the bar's content box, not in the row the border also occupies. */
+  align-self: start;
+  margin-block-start: 0.4rem;
+  font-weight: 600;
+  line-height: 1.35;
+  white-space: pre;
+  /* Widens the single spaces to the 1.3rem gap the link boxes used to make. */
+  word-spacing: 1.1rem;
 }
 
-.ribbon a:hover {
-  background-color: var(--min-separator);
-  /* The GUI uses a fixed foreground for hovered inactive tabs. */
-  color: #C0C0C0;
+main {
+  grid-column: content-start / content-end;
+  grid-row: 2;
+  padding-block-start: 1.5rem;
 }
 
-/* Extend the first link's hover background without shifting its label. */
-.ribbon-links a:first-child {
-  position: relative;
-  isolation: isolate;
-}
-
-.ribbon-links a:first-child:hover {
-  background-color: transparent;
-}
-
-.ribbon-links a:first-child:hover::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  inset-inline-start: calc(-1 * var(--ribbon-link-padding));
-  z-index: -1;
-  border-radius: inherit;
-  background-color: var(--min-separator);
-  pointer-events: none;
-}
-
-.ribbon a:focus-visible {
-  outline: 2px solid var(--min-accent);
-  outline-offset: -2px;
+main > :first-child {
+  margin-block-start: 0;
 }

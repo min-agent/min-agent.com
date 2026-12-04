@@ -17,10 +17,10 @@ html {
 
 /*
  * Page grid: the ribbon spans the full viewport while prose keeps the centered
- * measure, and the ribbon labels line up with the prose column.
+ * measure, and the ribbon links line up with the prose column.
  */
 body {
-  /* 0.65rem of inset plus the 0.4rem the link box added around the logo. */
+  /* 0.65rem of inset plus the 0.4rem the logo link carries. */
   --ribbon-logo-inset: 1.05rem;
 
   display: grid;
@@ -51,15 +51,16 @@ a:active {
 }
 
 /*
- * Ribbon: the stylesheet is the only source for it, so the panel, the logo, and
- * the navigation labels are generated content on the body. The page markup holds
- * nothing but the main text.
+ * Placeholder bar: ribbon.js inserts the header after the first paint on slow
+ * loads, so the space it will occupy is painted here first. The :has() guard
+ * drops this the moment the header exists, and both boxes are the same size,
+ * so the links never move the page. Browsers without :has() skip this rule and
+ * show nothing until the script runs.
  */
-body::before {
+body:not(:has(> .ribbon))::before {
   content: '';
   grid-column: full-start / full-end;
   grid-row: 1;
-  /* The bar keeps the box the nav gave it: a link's 2.25rem plus 0.4rem. */
   box-sizing: content-box;
   min-height: 2.25rem;
   padding-block: 0.4rem;
@@ -71,29 +72,99 @@ body::before {
   border-bottom: 1px solid var(--min-separator);
 }
 
-body::after {
-  /* The labels keep the run and rhythm the flex row gave them. */
-  content: 'Docs GitHub Contact';
+/*
+ * Ribbon: this stylesheet is the only source for how it looks. ribbon.js owns
+ * the links and builds the markup at load, so no page describes a link itself.
+ */
+.ribbon,
+.ribbon nav {
+  display: grid;
+  grid-column: full-start / full-end;
+  grid-template-columns: subgrid;
+}
+
+.ribbon {
+  --ribbon-link-padding: 0.4rem;
+  background-color: var(--min-panel-background);
+  border-bottom: 1px solid var(--min-separator);
+}
+
+.ribbon nav {
+  align-items: center;
+  padding-block: 0.4rem;
+  line-height: 1.35;
+}
+
+.ribbon nav > a {
+  grid-column: full-start / content-start;
+  justify-self: start;
+  margin-inline-start: 0.65rem;
+}
+
+.ribbon-links {
   grid-column: content-start / content-end;
-  grid-row: 1;
-  /* The labels sit in a box shaped like the links they replaced. */
-  box-sizing: content-box;
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 0.5rem;
+}
+
+.ribbon a {
   display: flex;
   align-items: center;
   min-height: 2.25rem;
-  /* Centred in the bar's content box, not in the row the border also occupies. */
-  align-self: start;
-  margin-block-start: 0.4rem;
+  padding-inline: var(--ribbon-link-padding);
+  border-radius: 0.25rem;
   font-weight: 600;
-  line-height: 1.35;
-  white-space: pre;
-  /* Widens the single spaces to the 1.3rem gap the link boxes used to make. */
-  word-spacing: 1.1rem;
+  text-decoration: none;
+  color: inherit;
+}
+
+.ribbon a:hover {
+  background-color: var(--min-separator);
+  /* The GUI uses a fixed foreground for hovered inactive tabs. */
+  color: #C0C0C0;
+}
+
+/*
+ * Extend the first link's hover background without shifting its label. The link
+ * itself starts at the content edge, so the background reaches back into the
+ * padding the other links carry.
+ */
+.ribbon-links a:first-child {
+  position: relative;
+  isolation: isolate;
+  padding-inline-start: 0;
+}
+
+.ribbon-links a:first-child:hover {
+  background-color: transparent;
+}
+
+.ribbon-links a:first-child:hover::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  inset-inline-start: calc(-1 * var(--ribbon-link-padding));
+  z-index: -1;
+  border-radius: inherit;
+  background-color: var(--min-separator);
+  pointer-events: none;
+}
+
+.ribbon img {
+  display: block;
+  width: 2rem;
+  height: 2rem;
+  object-fit: contain;
+}
+
+.ribbon a:focus-visible {
+  outline: 2px solid var(--min-accent);
+  outline-offset: -2px;
 }
 
 main {
   grid-column: content-start / content-end;
-  grid-row: 2;
   padding-block-start: 1.5rem;
 }
 

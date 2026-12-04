@@ -3,7 +3,7 @@
 
 :root {
   /* Min GUI palette (theme schema, built-in Min). */
-  --min-background: #0C0C0C;
+  --min-background: #101010;
   --min-panel-background: #1C1C1C;
   --min-foreground: #CCCCCC;
   --min-accent: #0178D4;
